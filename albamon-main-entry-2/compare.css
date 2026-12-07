@@ -53,6 +53,7 @@
   body[data-screen="home"] .cmp-fab,
   body[data-screen="feed"] .cmp-fab{display:flex;}
   body.is-detail .cmp-fab{display:none;}
+  body[data-tabbar="float"] .cmp-fab{bottom:calc(var(--tf-bottom) + var(--tf-h) + 12px);}
   .cmp-backdrop{
     position:fixed;
     inset:0;

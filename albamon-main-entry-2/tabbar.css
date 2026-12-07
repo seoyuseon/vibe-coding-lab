@@ -1,0 +1,102 @@
+/* ============ 바텀 탭: 떠 있는 유리 탭 바 — B·C안 (1차 A안에서 가져옴 · Figma TabBar/Floating 176:12385) ============ */
+/* 다른 쪽에서 떠 있는 탭 바를 진행할 수 있게 되어 B·C안에 넣었다(사용자 2026-12-07). A안(지금 메인)은 지금 탭 바 그대로.
+   구성은 지금과 같다: 홈 · 커뮤니티 · 지도 · 채팅 · MY(동작 없음, 홈 선택). 1차 A안의 추천 탭·툴팁은 넣지 않는다.
+   iOS 26 탭 바(리퀴드 글래스) 패턴. 1차에서 토스 등 캡처를 재서 맞춘 스펙 그대로(2026-11-17):
+   거의 불투명한 흰 바탕 + 위아래 빛 그라데이션 · 1px 회색 테두리 · 가운데로 퍼지는 옅은 그림자 · 회색 알약(검정 10%).
+   아이콘은 XDS Core 24px(선택한 홈만 채운 아이콘), 라벨은 11px SemiBold.
+   12/03 초안 Figma 프레임의 탭 바(358×60 · 아이콘 20)는 얹어 둔 것이라, 1차 때 사용자 지시대로 프로토타입 스펙을 따른다. */
+:root{
+  --tf-h:64px;          /* 탭 바 높이 */
+  --tf-side:16px;       /* 좌우 여백 */
+  --tf-bottom:26px;     /* 화면 아래에서 띄우는 거리 (목업 홈 인디케이터 위) */
+  --tf-pad:4px;         /* 알약 안쪽 여백 */
+}
+
+.tabfloat{
+  position:absolute;
+  left:var(--tf-side);
+  right:var(--tf-side);
+  bottom:var(--tf-bottom);
+  z-index:12;           /* 화면 위 · 밀려 들어온 피드(13)·공고뷰(19) 아래 */
+  height:var(--tf-h);
+  display:flex;
+  padding:var(--tf-pad);
+  border-radius:calc(var(--tf-h) / 2);
+  /* 위는 밝고 아래로 살짝 어두워지다 아래 가장자리에서 다시 밝아진다 (유리 두께감) */
+  background:linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(247,247,247,.88) 80%, rgba(255,255,255,.94) 100%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),     /* 위쪽 빛 반사 */
+    inset 0 0 0 1px rgba(0,0,0,.1),         /* 테두리 (Figma stroke inside 1px) */
+    0 0 20px rgba(0,0,0,.06),               /* 가운데로 퍼지는 그림자 */
+    0 4px 12px rgba(0,0,0,.04);
+}
+
+/* 선택한 탭(홈) 뒤 알약 */
+.tf-pill{
+  position:absolute;
+  left:var(--tf-pad);
+  top:var(--tf-pad);
+  bottom:var(--tf-pad);
+  width:calc((100% - var(--tf-pad) * 2) / 5);
+  border-radius:calc((var(--tf-h) - var(--tf-pad) * 2) / 2);
+  background:rgba(0,0,0,.1);
+  pointer-events:none;
+}
+
+.tf-tab{
+  position:relative;
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  font-size:11px;
+  font-weight:600;
+  line-height:15px;
+  color:var(--home-text-primary);
+  transition:transform .15s ease;
+}
+.tf-tab .tab-icon{width:24px; height:24px;}
+.tf-tab:active{transform:scale(.94);}
+/* 선택한 탭만 채운 아이콘 (D-Tabber 규칙) */
+.tf-tab .ic-on{display:none;}
+.tf-tab[aria-current="page"] .ic-on{display:block;}
+.tf-tab[aria-current="page"] .ic-off{display:none;}
+
+/* 목업 홈 인디케이터 (콘텐츠 위에 선만 그린다) */
+.phone-indicator{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  z-index:12;
+  height:34px;
+  pointer-events:none;
+}
+.phone-indicator span{
+  position:absolute;
+  left:50%; bottom:6px;
+  width:134px; height:5px;
+  transform:translateX(-50%);
+  border-radius:10px;
+  background:#000;
+}
+
+/* ============ 시안별 노출 (body[data-tabbar] · compare.js) ============ */
+body[data-tabbar="asis"] .tabfloat,
+body[data-tabbar="asis"] .phone-indicator{display:none;}
+body[data-tabbar="float"] .tabbar-asis{display:none;}
+/* 목록 맨 아래·새로고침 버튼이 탭 바에 가리지 않도록 여백을 둔다 (home.css·feed.css가 --tab-h를 쓴다). */
+body[data-tabbar="float"]{--tab-h:calc(var(--tf-bottom) + var(--tf-h) + 16px);}
+
+/* ============ Mobile ============ */
+@media (max-width:520px){
+  :root{--tf-bottom:max(12px, calc(env(safe-area-inset-bottom) - 10px));}
+  .phone-indicator{display:none !important;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .tf-tab{transition:none;}
+}

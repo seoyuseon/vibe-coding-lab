@@ -1,82 +1,98 @@
-/* ============ B안 상단 칩 탭 (1차 D안 · 사용자 시안 Figma AMX Draft 'D안 - Top 버전' 170:18843, 2026-11-18) ============ */
-/* 헤더 바로 아래 ChipTab(md): 홈 · 실시간 추천 알바.
-   칩: 높이 40 · 칩 사이 8 · 안쪽 0 12 · 둥근 끝 · 15px Medium(Body/sm/medium) · 아이콘 16(사이 4)
-   · 고른 칩 Fill/Element/surface-inverse #30363C + 흰 글자 · 나머지 Fill/Element/surface #F4F6F7 + #131618.
-   '홈'은 Figma대로 폭 44. Figma 시안의 바로가기(최근 본 ↗ · 스크랩 ↗)는 이번 실험 범위 밖이라 뺐다(1차 D+안 · 사용자 2026-11-23).
-   body[data-feed="top"]으로 고른다.
-   위에 붙지 않는다(sticky 아님): 운영 메인은 헤더와 공통 필터가 위에 붙어서 탭까지 붙일 수 없다(사용자 2026-11-18). */
+/* ============ C-1안 상단 탭 + 롤링 카드 (사용자 초안 Figma 탐색구조 Track 'C-1 type' 7012:272424, 2026-12-03) ============ */
+/* 헤더 바로 아래 LineTab sm: 홈 · 실시간 추천(알림 점). 좌우 16 안쪽(358)에 아래 구분선 1(#F4F6F7).
+   탭: 사이 8 · 안쪽 12/4 · 15px SemiBold(Body/sm) · 고른 탭 #131618 + 밑줄 2 · 나머지 #6C767F.
+   알림 점(Notification 6 · #F22A23)은 '실시간 추천' 오른쪽 위(오른쪽 0 · 위 7). 한 번 들어가 보면 사라진다(toptabs.js).
+   body[data-feed="top"]으로 고른다. 위에 붙지 않는다(sticky 아님): 운영 메인은 헤더와 공통 필터가 위에 붙어서 탭까지 붙일 수 없다(사용자 2026-11-18). */
 .d-tabs{display:none;}
 body[data-feed="top"] .d-tabs{
   display:block;
   position:relative;
   z-index:1;
-  overflow-x:auto;
-  overflow-y:hidden;
-  scrollbar-width:none;
-  padding-bottom:11px;          /* 칩 줄(40) 아래 퀵메뉴까지 11 (Figma 100 → 151) */
-  background:#fff;
+  margin:0 16px;
+  box-shadow:inset 0 -1px 0 var(--fill-surface);
 }
-.d-tabs::-webkit-scrollbar{display:none;}
-.d-tabs-row{display:flex; gap:8px; width:max-content; padding:0 16px;}
+.d-tabs-row{display:flex; gap:8px;}
 .d-tab{
+  position:relative;
   flex:none;
-  height:40px;
+  height:46px;
   display:flex;
   align-items:center;
-  justify-content:center;
-  gap:4px;
-  padding:0 12px;
-  border-radius:999px;
-  background:var(--fill-surface);
+  padding:12px 4px;
   font-size:15px;
-  font-weight:500;
+  font-weight:600;
   line-height:22px;
-  color:var(--typo-default);
+  color:var(--typo-subtle);
   white-space:nowrap;
-  transition:background-color .2s ease, color .2s ease;
+  transition:color .2s ease;
 }
-.d-tab[data-dtab="home"]{min-width:44px;}
-.d-tab[aria-selected="true"]{background:var(--fill-surface-inverse); color:#fff;}
+.d-tab[aria-selected="true"]{color:var(--typo-default); box-shadow:inset 0 -2px 0 var(--typo-default);}
+.d-tab-dot{position:absolute; right:0; top:7px;}
+.d-tabs.is-seen .d-tab-dot{display:none;}
 
-/* ---- 추천 칩 강조 (사용자 요청 2026-11-23 · Figma 시안 밖, 내가 잡음) ----
-   칩이 퀵메뉴 이모지·신규 배지에 묻혀서, 툴팁 대신 칩 자체에 추천 표시와 넘어가는 문구를 넣는다.
-   - 칩 색은 다른 칩과 같은 회색 그대로(사용자 2026-11-23). 추천 표시만 XDS ai/ai-02-fill 16(피드 추천 사유 라벨과 같은 ✦,
-     브랜드색으로 칠함 → assets/main/chip-ai.svg).
-   - 문구 넘기기: 홈 탭일 때 '✦ 실시간 추천 알바' ↔ '☕ 바리스타 새 공고 6개'(JAMS emoji-coffee 18, 1차 A안 툴팁 이모지)가 위로 넘어간다.
-     칩 폭은 지금 문구 + 안쪽 여백 12에 맞춰 함께 늘었다 줄었다 한다(사용자 2026-11-23 — toptabs.js가 .d-roll 폭을 문구 폭으로 바꿈).
-     추천 탭을 고르면 원래 이름에서 멈춘다. */
-.d-roll{
-  display:grid;
-  grid-template-columns:max-content;
-  justify-items:start;
-  height:22px;
-  overflow:hidden;
-  transition:width .45s cubic-bezier(.2,.8,.2,1);
-}
-.d-roll.no-anim{transition:none;}
-.d-roll-item{
-  grid-area:1 / 1;
+/* ---- C-1 홈: 상단 추천 카드·'더보기'·분홍 배경을 빼고 전부 회색(#F6F7F8) 바탕 ----
+   헤더 → 탭 46 → 16 → 롤링 카드 84 → 24 → 퀵메뉴(카드 없음 · 좌우 20 · 줄 0/8 · 8/0 → 122) → 24 → 필터(아래 8) → 적극 채용중.
+   홈 패널을 세로 flex로 두고 .home-sheet(퀵메뉴·필터)는 풀어 둔다(home.css B안과 같은 방식). */
+body[data-main="tab"] .home-bg,
+body[data-main="tab"] .top-rec,
+body[data-main="tab"] .rec-more{display:none;}
+body[data-main="tab"] .dp-home{display:flex; flex-direction:column;}
+body[data-main="tab"] .home-sheet{display:contents;}
+body[data-main="tab"] .quickmenu{margin-top:24px;}
+body[data-main="tab"] .quickmenu-row{padding:0 20px 8px;}
+body[data-main="tab"] .quickmenu-row + .quickmenu-row{padding:8px 20px 0;}
+body[data-main="tab"] .home-filter{margin-top:24px;}
+body[data-main="tab"] .home-filter-row{padding:0 16px 8px;}
+
+/* ---- 롤링 카드 (Figma 7012:272458 · 회전 예시 'lotation' 7012:274890 · 7012:274911) ----
+   흰 카드 · 좌우 16 · 모서리 16 · 안쪽 16/20 · 사이 12: 왼쪽에 추천 사유 라벨(Badge yellow, 피드와 같다) → 6 → 공고 제목(16px SemiBold 한 줄),
+   오른쪽에 arrows/chevron-right-bold 24.
+   추천 공고 5개를 한 칸에 겹쳐 두고, 3초마다 지금 공고가 위로 빠지며 다음 공고가 아래에서 올라온다(검색어 순위처럼 · toptabs.js). */
+.c-roll{display:none;}
+body[data-main="tab"] .c-roll{
   display:flex;
   align-items:center;
-  gap:4px;
+  gap:12px;
+  margin:16px 16px 0;
+  padding:16px 20px;
+  border-radius:16px;
+  background:var(--fill-default);
+  cursor:pointer;
+}
+.c-roll-view{
+  flex:1;
+  min-width:0;
+  display:grid;
+  height:52px;          /* 라벨 22 + 6 + 제목 24 */
+  overflow:hidden;
+}
+.c-roll-item{
+  grid-area:1 / 1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
   transform:translateY(100%);
   opacity:0;
-  transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s ease;
+  transition:transform .5s cubic-bezier(.2,.8,.2,1), opacity .35s ease;
 }
-.d-roll-item img{flex:none;}
-.d-roll-item.is-on{transform:none; opacity:1;}
-.d-roll-item.is-out{transform:translateY(-100%); opacity:0;}
-.d-roll-item.no-anim{transition:none;}
-
-/* ---- B안 홈: 운영 메인에서 상단 추천 카드·'더보기'·분홍 배경을 빼고, 위쪽(헤더~필터)은 흰 바탕 ---- */
-body[data-feed="top"] .home-bg,
-body[data-feed="top"] .top-rec,
-body[data-feed="top"] .rec-more{display:none;}
-body[data-feed="top"] .home-header{background:#fff;}
-body[data-feed="top"] .home-sheet{margin-top:0; border-radius:0; background:#fff;}
-/* 퀵메뉴 좌우 20 (Figma quickmenu: 1줄 12/8 · 2줄 8/16) */
-body[data-feed="top"] .quickmenu-row{padding:12px 20px 8px;}
-body[data-feed="top"] .quickmenu-row + .quickmenu-row{padding:8px 20px 16px;}
+.c-roll-item.is-on{transform:none; opacity:1;}
+.c-roll-item.is-out{transform:translateY(-100%); opacity:0;}
+.c-roll-item.no-anim{transition:none;}
+.c-roll-item .fc-badge{margin-top:0;}
+.c-roll-title{
+  max-width:100%;
+  overflow:hidden;
+  font-size:16px;
+  font-weight:600;
+  line-height:24px;
+  color:var(--typo-default);
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.c-roll-arrow{flex:none;}
+.c-roll:active{background:var(--fill-gray50);}
 
 /* ---- 패널: 홈(메인 내용 전부) / 추천(피드 복제) ----
    안 보이는 패널은 display:none 대신 높이를 0으로 접어, 안쪽 가로 스크롤(적극 채용중 등) 위치를 지킨다. */
@@ -89,19 +105,18 @@ body[data-feed="top"][data-top="rec"] .dp-rec{height:auto; overflow:visible; vis
 @keyframes d-in-r{from{transform:translateX(40px); opacity:0;} to{transform:none; opacity:1;}}
 @keyframes d-in-l{from{transform:translateX(-40px); opacity:0;} to{transform:none; opacity:1;}}
 
-/* 추천 탭: 피드와 같은 배경(surface). 헤더·칩 줄은 흰 바탕 그대로. */
+/* 추천 탭: 피드와 같은 배경(surface). */
 body[data-feed="top"][data-top="rec"] .screen.home,
 body[data-feed="top"][data-top="rec"] .home-content{background:var(--fill-surface);}
 .dp-rec .feed-list{padding:8px 16px 16px;}   /* 탭 바 여백은 .home-content가 둔다 */
 
-/* 피드 새로고침 버튼(복제): B안 추천 탭에서만 */
+/* 피드 새로고침 버튼(복제): C-1안 추천 탭에서만 */
 .screen.home .d-refresh{display:none;}
 body[data-feed="top"][data-top="rec"] .screen.home .d-refresh{display:flex;}
 
 @media (prefers-reduced-motion:reduce){
   .d-tab,
-  .d-roll,
-  .d-roll-item{transition:none;}
+  .c-roll-item{transition:none;}
   .dp.is-in-r,
   .dp.is-in-l{animation:none;}
 }

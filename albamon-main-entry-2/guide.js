@@ -10,7 +10,7 @@
   var shown = null;
 
   function sync(){
-    var ver = document.body.dataset.ver || 'a1';
+    var ver = document.body.dataset.ver || 'b1';
     if (ver === shown) return;
     shown = ver;
     var target = null;

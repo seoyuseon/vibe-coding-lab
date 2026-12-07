@@ -9,7 +9,7 @@
 
 .screen.feed{background:var(--fill-surface); overflow:hidden;}
 
-/* 현재·A-1·A-2안: 메인 위로 오른쪽에서 밀려 들어온다 (tabs.js가 is-pushed를 붙인다). */
+/* A·B-1·B-2·B-3안: 메인 위로 오른쪽에서 밀려 들어온다 (tabs.js가 is-pushed를 붙인다). */
 body[data-feed="push"] .screen.feed{
   z-index:13;  /* 탭바(7) 위, 공고뷰(19) 아래 */
   transform:translateX(100%);
@@ -40,7 +40,7 @@ body[data-feed="push"] .feed-refresh{bottom:calc(24px + env(safe-area-inset-bott
   align-items:center;
   padding:8px 16px;
 }
-/* 뒤로 가기: 피드는 밀어 들어오는 화면이라 늘 보인다(B안 칩 탭 패널은 이 머리를 복제하지 않는다). leftSlot gap 4 */
+/* 뒤로 가기: 피드는 밀어 들어오는 화면이라 늘 보인다(C-1안 상단 탭 패널은 이 머리를 복제하지 않는다). leftSlot gap 4 */
 .feed-back{flex:none; display:flex; margin-right:4px;}
 .feed-title{
   flex:1;
@@ -198,7 +198,7 @@ body[data-feed="push"] .feed-refresh{bottom:calc(24px + env(safe-area-inset-bott
   padding:4px 14px;
 }
 
-/* ---- 새로고침 (IconButton 52) · B안 칩 탭 패널에서는 탭 바 위로 띄운다(밀어 들어온 피드는 위에서 아래 24로 바꾼다) ---- */
+/* ---- 새로고침 (IconButton 52) · C-1안 상단 탭 패널에서는 탭 바 위로 띄운다(밀어 들어온 피드는 위에서 아래 24로 바꾼다) ---- */
 .feed-refresh{
   position:absolute;
   right:20px;

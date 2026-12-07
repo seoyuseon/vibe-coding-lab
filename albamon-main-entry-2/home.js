@@ -82,7 +82,8 @@
       focusTop();
     }, 160);
   }, { passive: true });
-  function resetTop(){ topRec.scrollLeft = STEP; focusTop(); var bs = $('b-scroll'); if (bs) bs.scrollLeft = 0; }
+  // 시안을 바꾸면 상단 카드와 B안 미리보기를 처음 상태(첫 탭 '최근 검색' · 처음 위치)로 돌린다. 처음 부를 때는 미리보기가 아직 없다.
+  function resetTop(){ topRec.scrollLeft = STEP; focusTop(); if (rvTabs) pickRv('search'); }
   resetTop();
 
   /* ---- 적극 채용중 (CardJobLogo) ---- */
@@ -177,16 +178,26 @@
   var listSec = $('list-sec');
   data.list.forEach(function(c){ listSec.appendChild(listCard(c)); });
 
-  /* ---- 카드 메인(A-1·A-2안): 피드 공고 미리보기 (JobPostingCard/General 축약 · Figma 177:28214 · 206:45106) ---- */
-  // 추천 피드 맨 앞 공고를 같은 순서로 2개씩 묶어 가로로 넘긴다(미리보기 → 피드로 이어진다).
-  // 추천 사유는 메인에 넣지 않고 피드에서만 보여준다(사유 라벨이 카드 높이를 바꿔 2장 묶음이 들쭉날쭉해진다 · 사용자 2026-11-23).
-  // 묶음 수는 B_PAGES로 정한다(끝없이 이어지지 않는다).
-  // 2묶음(공고 4개): 피드도 첫 화면(공고 4개쯤)만 보고 나가는 사람이 많아, 미리보기를 짧게 두고 피드로 넘긴다(PO 논의 · 사용자 2026-11-18, 이전 3묶음).
-  // 카드는 축약 카드: 피드 카드에서 근무 요일·시간 줄과 추천 사유를 뺐다(1차 B-2안 · Figma 206:45106) → 모두 높이 124.
+  /* ---- B안 피드 미리보기 (Figma 탐색구조 Track B-1 6850:287789 · B-2 6850:298594 · B-3 6850:293403, 사용자 초안 2026-12-03) ---- */
+  // 추천 기준 탭 '최근 검색 · 최근 본 · 최근 지원'마다 그 기준으로 추천한 피드 공고를 피드 순서대로 보여준다.
+  //   최근 검색 = 사유 search, 최근 지원 = 사유 apply, 최근 본 = 사유 라벨이 없는 공고(조회·스크랩 출처로 본다 — 데이터에 '최근 본' 사유가 없어 내가 정했다).
+  // B-1·B-2: 2개씩 묶어 가로로 넘긴다(B_PAGES = 2묶음, 공고 4개) + 맨 끝 '이어서 보기' 카드(그 기준의 5·6번째 공고).
+  //   Figma 프레임은 3묶음이고 이어서 보기가 없지만, 11/18 PO 논의(2묶음)와 사용자 시안(이어서 보기 · 손가락 콕콕)을 이어 둔다.
+  // B-3: 첫 묶음(공고 2개)만 박스 안에 세로로 둔다(home.css가 나머지를 숨긴다). 탭을 바꾸면 박스 제목도 바뀐다(Figma는 '최근 검색' 제목만 있어 나머지는 내가 정했다).
+  // 카드는 축약 카드(JobPostingCard/Short_apply 실험용 New): 근무 요일·시간과 추천 사유 라벨이 없다 → 높이 126.
   var B_PAGES = 2;
-  var bPages = $('b-pages');
+  var bScroll = $('b-scroll');
   var bAll = window.jobFeed ? window.jobFeed.buildFeed() : [];
-  var bJobs = bAll.slice(0, B_PAGES * 2);
+  var RV = {
+    search: { title: function(c){ return '최근 검색한 ' + ((c && c.reason && c.reason.keyword) || '알바') + '와 비슷해요'; }, has: function(c){ return c.reason && c.reason.type === 'search'; } },
+    view: { title: function(){ return '최근 본 알바와 비슷해요'; }, has: function(c){ return !c.reason; } },
+    apply: { title: function(){ return '최근 지원한 알바와 비슷해요'; }, has: function(c){ return c.reason && c.reason.type === 'apply'; } }
+  };
+  var rvTabs = Array.prototype.slice.call(document.querySelectorAll('.rv-tab'));
+  var rvTitle = $('rv-title');
+  var rvSets = {};
+  var rvNow = 'search';
+
   function bRow(icon, children){
     var r = el('div', 'fc-row');
     r.appendChild(img('assets/feed/' + icon + '.svg', 16, 16));
@@ -210,34 +221,60 @@
     card.appendChild(act);
     return card;
   }
-  for (var p = 0; p < bJobs.length; p += 2){
-    var pageEl = el('div', 'b-page');
-    bJobs.slice(p, p + 2).forEach(function(c){ pageEl.appendChild(bCard(c)); });
-    bPages.appendChild(pageEl);
-  }
   // 끝까지 넘긴 사람을 피드로 잇는 '이어서 보기' 카드 (Figma AMX Draft 190:35603 · 사용자 시안 2026-11-18)
-  // 묶음과 같은 폭에 피드의 다음 공고 2개(5·6번째)를 흐리게 겹쳐 보여주고, 누르면 피드 5번째 공고부터 이어 본다.
-  var bTease = el('div', 'b-tease');
-  bTease.setAttribute('role', 'button');
-  bTease.tabIndex = 0;
-  bTease.id = 'b-tease';
-  bTease.setAttribute('aria-label', '이어서 보기');
-  var teaseCards = el('div', 'b-tease-cards');
-  teaseCards.setAttribute('aria-hidden', 'true');
-  bAll.slice(B_PAGES * 2, B_PAGES * 2 + 2).forEach(function(c){ teaseCards.appendChild(bCard(c, true)); });
-  bTease.appendChild(teaseCards);
-  bTease.appendChild(el('span', 'b-tease-fade'));
-  var teaseCta = el('span', 'b-tease-cta');
-  teaseCta.appendChild(document.createTextNode('이어서 보기'));
-  teaseCta.appendChild(img('assets/main/pointing-down.svg', 20, 20));   // common/pointing-down을 -90° 돌려 오른쪽을 가리킨다(Figma 그대로)
-  bTease.appendChild(teaseCta);
-  bPages.appendChild(bTease);
-  // 이어서 보기 카드가 절반 넘게 보일 때만 손가락을 움직인다(home.css tease-poke).
-  if ('IntersectionObserver' in window){
-    new IntersectionObserver(function(entries){
-      entries.forEach(function(en){ bTease.classList.toggle('is-seen', en.intersectionRatio >= 0.5); });
-    }, { threshold: [0, 0.5, 1] }).observe(bTease);
+  // 묶음과 같은 폭에 그 기준의 다음 공고 2개를 흐리게 겹쳐 보여주고, 누르면 피드에서 그 공고부터 이어 본다.
+  function teaseCard(next){
+    var t = el('div', 'b-tease');
+    t.setAttribute('role', 'button');
+    t.tabIndex = 0;
+    t.setAttribute('aria-label', '이어서 보기');
+    t.dataset.from = next[0].i;
+    var cardsBox = el('div', 'b-tease-cards');
+    cardsBox.setAttribute('aria-hidden', 'true');
+    next.forEach(function(n){ cardsBox.appendChild(bCard(n.c, true)); });
+    t.appendChild(cardsBox);
+    t.appendChild(el('span', 'b-tease-fade'));
+    var cta = el('span', 'b-tease-cta');
+    cta.appendChild(document.createTextNode('이어서 보기'));
+    cta.appendChild(img('assets/main/pointing-down.svg', 20, 20));   // common/pointing-down을 -90° 돌려 오른쪽을 가리킨다(Figma 그대로)
+    t.appendChild(cta);
+    // 이어서 보기 카드가 절반 넘게 보일 때만 손가락을 움직인다(home.css tease-poke · 사용자 2026-11-23).
+    if ('IntersectionObserver' in window){
+      new IntersectionObserver(function(entries){
+        entries.forEach(function(en){ t.classList.toggle('is-seen', en.intersectionRatio >= 0.5); });
+      }, { threshold: [0, 0.5, 1] }).observe(t);
+    }
+    return t;
   }
+  Object.keys(RV).forEach(function(key){
+    var picked = [];
+    bAll.forEach(function(c, i){ if (RV[key].has(c)) picked.push({ c: c, i: i }); });
+    var set = el('div', 'b-pages');
+    set.dataset.rv = key;
+    var shown = picked.slice(0, B_PAGES * 2);
+    for (var p = 0; p < shown.length; p += 2){
+      var pageEl = el('div', 'b-page');
+      shown.slice(p, p + 2).forEach(function(n){ pageEl.appendChild(bCard(n.c)); });
+      set.appendChild(pageEl);
+    }
+    var next = picked.slice(B_PAGES * 2, B_PAGES * 2 + 2);
+    if (next.length) set.appendChild(teaseCard(next));
+    set.hidden = key !== rvNow;
+    bScroll.appendChild(set);
+    rvSets[key] = { el: set, first: picked[0] && picked[0].c };
+  });
+  function pickRv(key){
+    if (!rvSets[key]) return;
+    rvNow = key;
+    rvTabs.forEach(function(t){ t.setAttribute('aria-selected', t.dataset.rv === key ? 'true' : 'false'); });
+    Object.keys(rvSets).forEach(function(k){ rvSets[k].el.hidden = k !== key; });
+    if (rvTitle) rvTitle.textContent = RV[key].title(rvSets[key].first);
+    bScroll.scrollLeft = 0;
+  }
+  rvTabs.forEach(function(t){
+    t.addEventListener('click', function(){ pickRv(t.dataset.rv); });
+  });
+  pickRv(rvNow);
 
   /* ---- 스크롤: 헤더 배경 ---- */
   function onScroll(){ header.classList.toggle('is-scrolled', scroller.scrollTop > 0); }
@@ -246,8 +283,9 @@
 
   /* ---- 누르기 ---- */
   homeScreen.addEventListener('click', function(e){
-    if (e.target.closest('#b-tease')){
-      if (window.mainTabs) window.mainTabs.openFeed({ from: B_PAGES * 2 });
+    var tease = e.target.closest('.b-tease');
+    if (tease){
+      if (window.mainTabs) window.mainTabs.openFeed({ from: Number(tease.dataset.from) });
       return;
     }
     if (e.target.closest('#rec-more, #b-more')){

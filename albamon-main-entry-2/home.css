@@ -430,19 +430,46 @@
   .tabbar{padding-bottom:env(safe-area-inset-bottom); background:rgba(255,255,255,.8);}
 }
 
-/* ============ 피드 미리보기 메인: A-1·A-2안 (1차 B-2안 · Figma AMX Draft 유선 177:28071 · 206:45106) — body[data-main="card"] ============ */
-/* 상단 캐러셀·더보기 대신 피드 공고 미리보기 + 더 보기 버튼. 퀵메뉴는 흰 카드, 필터는 그 아래 12. 배경은 surface(#f4f6f7). */
-.b-preview{display:none; flex-direction:column; gap:12px;}
-body[data-main="card"] .b-preview{display:flex;}
+/* ============ B안: 퀵메뉴 아래 피드 미리보기 — body[data-main="card"] ============ */
+/* 사용자 초안 Figma 탐색구조 Track B-1(6850:287789) · B-2(6850:298594) · B-3(6850:293403), 2026-12-03.
+   상단 캐러셀·더보기·분홍 배경을 빼고, 홈 패널을 세로 flex로 둬 퀵메뉴 → 미리보기(추천 기준 탭 · 공고 · 버튼) → 필터 → 적극 채용중 순서로 놓는다.
+   .home-sheet(퀵메뉴·필터를 묶은 상자)는 display:contents로 풀어 그 사이에 미리보기를 끼운다. 간격은 Figma 그대로(모바일 y = Figma y − 44). */
+.b-preview{display:none;}
 body[data-main="card"] .home-bg,
 body[data-main="card"] .top-rec,
 body[data-main="card"] .rec-more{display:none;}
-body[data-main="card"] .screen.home,
-body[data-main="card"] .home-content{background:var(--fill-surface);}
-/* 2개씩 묶어 가로로 넘긴다. 화면 끝까지 이어지고, 묶음 폭은 340(390 기준)이라 다음 묶음이 22px 보인다.
-   2묶음(공고 4개) 뒤 맨 끝에 '이어서 보기' 카드(다음 공고 미리보기)가 있다. (Figma 프레임은 아직 3묶음 · '마지막 묶음 358'은 쓰지 않는다) */
+body[data-main="card"] .dp-home{display:flex; flex-direction:column;}
+body[data-main="card"] .home-sheet{display:contents;}
+body[data-main="card"] .quickmenu{order:1;}
+body[data-main="card"] .b-preview{order:2; display:flex; flex-direction:column; gap:12px;}
+body[data-main="card"] .home-filter{order:3;}
+body[data-main="card"] .home-sections{order:4;}
+
+/* 추천 기준 탭 '최근 검색 · 최근 본 · 최근 지원' — ChipTab(B-1·B-3): 높이 36 · 안쪽 0 12 · 둥근 끝 · 13px Medium(Caption/lg)
+   · 고른 칩 #30363C + 흰 글자 · 나머지 흰 바탕 + #131618. B-2는 아래에서 LineTab으로 바꾼다. */
+.rv-head{display:none;}
+.rv-tabs{display:flex; align-items:center; gap:8px; padding:0 16px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none;}
+.rv-tabs::-webkit-scrollbar{display:none;}
+.rv-tab{
+  flex:none;
+  height:36px;
+  display:flex;
+  align-items:center;
+  padding:0 12px;
+  border-radius:999px;
+  background:var(--fill-default);
+  font-size:13px;
+  font-weight:500;
+  line-height:20px;
+  color:var(--typo-default);
+  white-space:nowrap;
+  transition:background-color .2s ease, color .2s ease;
+}
+.rv-tab[aria-selected="true"]{background:var(--fill-surface-inverse); color:#fff;}
+
+/* 미리보기: 카드 320 · 사이 12 · 좌우 16. 2개씩 묶어 가로로 넘기고 다음 묶음이 42 보인다(390 기준).
+   2묶음(공고 4개) 뒤 맨 끝에 '이어서 보기' 카드. 탭마다 묶음(.b-pages)이 따로 있고 고른 탭 것만 보인다(home.js). */
 .b-scroll{
-  container-type:inline-size;
   overflow-x:auto;
   overflow-y:hidden;
   scroll-snap-type:x mandatory;
@@ -452,13 +479,13 @@ body[data-main="card"] .home-content{background:var(--fill-surface);}
 }
 .b-scroll::-webkit-scrollbar{display:none;}
 .b-pages{display:flex; align-items:flex-start; gap:12px; width:max-content; padding:0 16px;}
-.b-page{flex:none; width:calc(100cqw - 50px); display:flex; flex-direction:column; gap:12px; scroll-snap-align:start;}
-/* 이어서 보기 카드 (Figma 190:35603): 묶음과 같은 폭에 다음 공고 2개를 겹쳐 두고, 가로로 넘기는 방향(오른쪽)으로 갈수록
+.b-page{flex:none; width:320px; display:flex; flex-direction:column; gap:12px; scroll-snap-align:start;}
+/* 이어서 보기 카드 (Figma AMX Draft 190:35603 · B-1·B-2): 묶음과 같은 폭에 그 기준의 다음 공고 2개를 겹쳐 두고, 가로로 넘기는 방향(오른쪽)으로 갈수록
    배경색으로 흐려진다(투명 → 74%에서 surface). 흐려진 오른쪽 가운데에 TextButton '이어서 보기 👉'. */
 .b-tease{
   position:relative;
   flex:none;
-  width:calc(100cqw - 50px);
+  width:320px;
   display:block;
   overflow:hidden;
   border-radius:16px;
@@ -502,11 +529,13 @@ body[data-main="card"] .home-content{background:var(--fill-surface);}
 }
 .b-tease:active .b-tease-cta{transform:translateY(-50%) scale(.97);}
 
-/* JobPostingCard: 피드 카드(feed.css .fcard)와 같다. 메인에는 추천 사유 라벨을 넣지 않는다(피드에서만 · 사용자 2026-11-23). */
-/* 축약 카드 (Figma AMX Draft 206:45106 'B-2안 - 공고 카드 축약 버전', 사용자 2026-11-18):
-   피드 카드에서 근무 요일·시간 줄과 추천 사유를 뺐다(home.js) → 높이 124. */
+/* 카드: JobPostingCard/Short_apply(실험용 New) — 피드 카드(feed.css .fcard)에서 근무 요일·시간 줄과 추천 사유 라벨을 뺀 축약 카드.
+   정보 줄 사이 2(Figma 컴포넌트 설명 그대로) → 높이 126. 추천 사유는 탭 이름이 대신 말하고, 라벨은 피드에서 본다. */
+.b-card .fc-info{gap:2px;}
+
+/* 버튼(Button brand): 48 · 16px SemiBold · 모서리 16 · 화살표 20. B-1 '김모니님을 위한 실시간 추천' / B-2·B-3 '실시간 추천 알바 더 보기' */
 .b-more{
-  height:52px;
+  height:48px;
   margin:0 16px;
   display:flex;
   align-items:center;
@@ -520,16 +549,63 @@ body[data-main="card"] .home-content{background:var(--fill-surface);}
   line-height:24px;
   color:#fff;
 }
-body[data-main="card"] .home-sheet{margin-top:20px; border-radius:0; background:none;}
-body[data-main="card"] .quickmenu{margin:0 16px; border-radius:16px; background:#fff;}
-body[data-main="card"] .quickmenu-row{padding:20px 16px 12px;}
-body[data-main="card"] .quickmenu-row + .quickmenu-row{padding:12px 16px 20px;}
-body[data-main="card"] .home-filter{margin-top:12px;}
+.b-more img{flex:none;}
+.b-more-label.is-b1{display:none;}
+body[data-ver="b1"] .b-more-label.is-b1{display:inline;}
+body[data-ver="b1"] .b-more-label.is-rest{display:none;}
 
-/* ============ A-2안: 퀵메뉴·필터를 미리보기 위로 (PO 요청 · 사용자 시안 Figma 탐색구조 Track 6126:229210 '퀵메뉴 올린 버전', 2026-11-23) ============ */
-/* 헤더 → 4 → 퀵메뉴(흰 카드 170) → 4 → 필터(56) → 미리보기 + 더 보기 → 10 → 적극 채용중. 간격은 Figma 그대로.
-   마크업 순서는 A-1과 같고, 홈 패널을 세로 flex로 두고 퀵메뉴·필터(.home-sheet)를 맨 앞으로 옮긴다. */
-body[data-ver="a2"] .dp-home{display:flex; flex-direction:column;}
-body[data-ver="a2"] .home-sheet{order:-1; margin-top:4px;}
-body[data-ver="a2"] .home-filter{margin-top:4px;}
-body[data-ver="a2"] .home-sections{margin-top:10px;}
+/* ---- B-1 칩 탭 (6850:287789): 배경 surface #F4F6F7(헤더까지)
+   헤더 → 퀵메뉴 흰 카드(좌우 16 · 모서리 16 · 줄 20/12 · 12/20 → 170) → 18 → 칩 탭 → 12 → 미리보기 → 12 → 버튼 → 12 → 필터 ---- */
+body[data-ver="b1"] .screen.home,
+body[data-ver="b1"] .home-content{background:var(--fill-surface);}
+body[data-ver="b1"] .quickmenu{margin:0 16px; border-radius:16px; background:var(--fill-default);}
+body[data-ver="b1"] .quickmenu-row{padding:20px 16px 12px;}
+body[data-ver="b1"] .quickmenu-row + .quickmenu-row{padding:12px 16px 20px;}
+body[data-ver="b1"] .b-preview{margin-top:18px;}
+body[data-ver="b1"] .home-filter{margin-top:12px;}
+
+/* ---- B-2 라인 탭 (6850:298594): 흰 바탕
+   헤더 → 퀵메뉴(카드 없음 · 좌우 20 · 줄 12/8 · 8/20 → 154) → 라인 탭 46 → 회색 구역(surface): 20 → 미리보기 → 12 → 버튼 → 필터(위 24 · 아래 4) ---- */
+body[data-ver="b2"] .screen.home,
+body[data-ver="b2"] .home-content,
+body[data-ver="b3"] .screen.home,
+body[data-ver="b3"] .home-content{background:var(--fill-default);}
+body[data-ver="b2"] .quickmenu-row,
+body[data-ver="b3"] .quickmenu-row{padding:12px 20px 8px;}
+body[data-ver="b2"] .quickmenu-row + .quickmenu-row,
+body[data-ver="b3"] .quickmenu-row + .quickmenu-row{padding:8px 20px 20px;}
+body[data-ver="b2"] .b-preview{background:var(--fill-surface);}
+body[data-ver="b2"] .b-scroll{margin-top:8px;}   /* gap 12 + 8 = 탭 아래 20 */
+body[data-ver="b2"] .home-filter{background:var(--fill-surface);}
+body[data-ver="b2"] .home-filter-row{padding:24px 16px 4px;}
+/* LineTab sm: 사이 8 · 안쪽 12/4 · 15px SemiBold(Body/sm) · 고른 탭 #131618 + 밑줄 2 · 나머지 #6C767F · 아래 구분선 1(#F4F6F7, 화면 끝까지) */
+body[data-ver="b2"] .rv-tabs{height:46px; background:var(--fill-default); box-shadow:inset 0 -1px 0 var(--fill-surface);}
+body[data-ver="b2"] .rv-tab{
+  height:46px;
+  padding:12px 4px;
+  border-radius:0;
+  background:none;
+  font-size:15px;
+  font-weight:600;
+  line-height:22px;
+  color:var(--typo-subtle);
+}
+body[data-ver="b2"] .rv-tab[aria-selected="true"]{background:none; color:var(--typo-default); box-shadow:inset 0 -2px 0 var(--typo-default);}
+
+/* ---- B-3 추천 박스 (6850:293403): 흰 바탕, 퀵메뉴는 B-2와 같다
+   → 12 → 주황 박스(좌우 16 · #FFF6EE · 모서리 24 · 안쪽 20): 제목 → 12 → 칩 탭(사이 4) → 12 → 공고 2개(318 · 사이 12) → 16 → 버튼 52
+   → 32 → 필터(회색 #F6F7F8 · 위 32 · 아래 4). 가로로 넘기지 않고 첫 묶음만 보인다. ---- */
+body[data-ver="b3"] .b-preview{margin:12px 16px 0; padding:20px; border-radius:24px; background:var(--fill-brand-subtle);}
+/* 제목: albamon/ai-signifier 16(Figma 인셋 −1.24%/−1.01% 그대로) · 사이 6 · 14px SemiBold(Body/xs) 브랜드색 */
+body[data-ver="b3"] .rv-head{display:flex; align-items:center; gap:6px; font-size:14px; font-weight:600; line-height:20px; color:var(--typo-brand);}
+.rv-head-icon{position:relative; flex:none; width:16px; height:16px;}
+.rv-head-icon img{position:absolute; left:-1.24%; top:-1.24%; width:102.25%; height:102.25%; max-width:none;}
+body[data-ver="b3"] .rv-tabs{gap:4px; padding:0;}
+body[data-ver="b3"] .b-scroll{overflow:visible; scroll-snap-type:none;}
+body[data-ver="b3"] .b-pages{display:block; width:auto; padding:0;}
+body[data-ver="b3"] .b-page{width:auto;}
+body[data-ver="b3"] .b-page ~ .b-page,
+body[data-ver="b3"] .b-tease{display:none;}
+body[data-ver="b3"] .b-more{height:52px; margin:4px 0 0;}   /* gap 12 + 4 = 공고 아래 16 */
+body[data-ver="b3"] .home-filter{margin-top:32px; background:var(--home-gray50);}
+body[data-ver="b3"] .home-filter-row{padding:32px 16px 4px;}
