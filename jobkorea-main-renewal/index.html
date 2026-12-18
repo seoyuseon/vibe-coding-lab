@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- 테스트폰에서 '홈 화면에 추가'로 열면 브라우저 주소창 없이 앱처럼 보인다. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="잡코리아 메인 1차">
+<meta name="theme-color" content="#f4f6f7">
+<meta name="format-detection" content="telephone=no">
+<title>잡코리아 - 메인 개편 1차 초안</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261218-1">
+</head>
+<body>
+
+<div class="page-bg">
+<div class="phone" id="phone">
+
+  <!-- 홈 · Figma 유선 Draft '피드 + 홈'(39:19007) -->
+  <main class="home-scroll" id="home-scroll" aria-label="홈">
+
+    <!-- TopNavigation: 왼쪽 비움(Figma에서 로고 자리는 숨김) · 오른쪽 검색 · 알림 · 메뉴 -->
+    <header class="topnav">
+      <div class="topnav-left"></div>
+      <div class="topnav-right">
+        <button class="icon-btn" type="button" aria-label="검색"><img src="assets/icon/interface-search.svg" width="24" height="24" alt=""></button>
+        <button class="icon-btn" type="button" aria-label="알림"><img src="assets/icon/general-alarm.svg" width="24" height="24" alt=""></button>
+        <button class="icon-btn" type="button" aria-label="메뉴"><img src="assets/icon/interface-menu.svg" width="24" height="24" alt=""></button>
+      </div>
+    </header>
+
+    <!-- 바로가기: 저장 공고 · 지원 내역 · 바로가기 추가 (Figma에서 숨긴 '추천 피드'·두 번째 '바로가기 추가'는 넣지 않음) -->
+    <nav class="shortcuts" id="shortcuts" aria-label="바로가기">
+      <button class="shortcut" type="button">
+        <img src="assets/icon/common-pin.svg" width="32" height="32" alt="">
+        <span class="shortcut-label">저장 공고</span>
+      </button>
+      <button class="shortcut" type="button">
+        <img src="assets/icon/common-briefcase.svg" width="32" height="32" alt="">
+        <span class="shortcut-label">지원 내역</span>
+      </button>
+      <button class="shortcut" type="button">
+        <span class="shortcut-add"><img src="assets/icon/interface-plus.svg" width="16" height="16" alt=""></span>
+        <span class="shortcut-label">바로가기 추가</span>
+      </button>
+    </nav>
+
+    <!-- 공고 피드: 목록 카드 5 → 이미지 카드 2×2 → 목록 카드 5 (app.js가 채운다) -->
+    <div class="feed" id="feed"></div>
+  </main>
+
+  <!-- 스크롤하면 생기는 상단 필터 · Figma '스크롤 / 유사 공고 추천'(50:20868) FilterBar
+       바로가기 줄이 위로 다 지나가면 나타난다. 칩은 보이기만 하고 눌러도 걸러내지 않는다. -->
+  <div class="topbar" id="topbar">
+    <div class="filterbar" id="filterbar" aria-label="필터">
+      <div class="filterbar-row">
+        <button class="fchip fchip--icon" type="button" aria-label="필터"><img src="assets/icon/filter-leading.svg" width="20" height="20" alt=""></button>
+        <button class="fchip" type="button">지역<img src="assets/icon/chevron-down-16.svg" width="16" height="16" alt=""></button>
+        <button class="fchip" type="button">직무<img src="assets/icon/chevron-down-16.svg" width="16" height="16" alt=""></button>
+        <button class="fchip" type="button">합격축하금</button>
+        <button class="fchip" type="button">경력<img src="assets/icon/chevron-down-16.svg" width="16" height="16" alt=""></button>
+        <button class="fchip" type="button">기업형태<img src="assets/icon/chevron-down-16.svg" width="16" height="16" alt=""></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JK_GNB: 떠 있는 탭 바 · 홈 선택 -->
+  <nav class="gnb" aria-label="하단 메뉴">
+    <div class="gnb-bar">
+      <span class="gnb-pill" aria-hidden="true"></span>
+      <button class="gnb-tab is-on" type="button" aria-current="page">
+        <img src="assets/tab/location-home-fill.svg" width="28" height="28" alt="">
+        <span>홈</span>
+      </button>
+      <button class="gnb-tab" type="button">
+        <img src="assets/tab/brands-target-line.svg" width="28" height="28" alt="">
+        <span>JOB 찾기</span>
+      </button>
+      <button class="gnb-tab" type="button">
+        <img src="assets/tab/general-article-line.svg" width="28" height="28" alt="">
+        <span>콘텐츠</span>
+      </button>
+      <button class="gnb-tab" type="button">
+        <img src="assets/tab/communication-person-line.svg" width="28" height="28" alt="">
+        <span>MY</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 공고뷰 (임시 화면 · Figma에 아직 없음). 카드를 누르면 오른쪽에서 밀려 들어온다. 내용은 app.js가 채운다. -->
+  <section class="detail" id="detail" aria-label="공고뷰" aria-hidden="true">
+    <header class="dt-head">
+      <button class="dt-back" id="dt-back" type="button" aria-label="뒤로 가기"><img src="assets/icon/arrows-chevron-left.svg" width="24" height="24" alt=""></button>
+      <span class="dt-temp">임시 화면</span>
+    </header>
+    <div class="dt-scroll" id="dt-scroll"></div>
+  </section>
+
+  <!-- iPhone-status-bar(upper) · 모바일에서는 숨김 -->
+  <div class="statusbar" aria-hidden="true">
+    <div class="status-time"><img src="assets/status/time.svg" width="33" height="15" alt=""></div>
+    <img class="status-indicator" src="assets/status/indicator.svg" width="6" height="6" alt="">
+    <div class="status-icons">
+      <img src="assets/status/network.svg" width="20" height="14" alt="">
+      <img src="assets/status/wifi.svg" width="16" height="14" alt="">
+      <img src="assets/status/battery.svg" width="25" height="14" alt="">
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="app.js?v=20261218-1"></script>
+</body>
+</html>
