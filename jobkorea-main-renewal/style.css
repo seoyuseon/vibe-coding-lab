@@ -330,7 +330,7 @@ p,h2,h3,dl,dd{margin:0;}
   min-width:0;
   cursor:pointer;
 }
-/* 썸네일: 원본 이미지는 로컬 전용(git 제외). 파일이 없으면 이미지를 지우고 회색 칸만 보인다(app.js). */
+/* 썸네일: 무료 예시 사진(assets/photos). 사진을 못 불러오면 이미지를 지우고 회색 칸만 보인다(app.js). */
 .thumb{
   position:relative;
   overflow:hidden;

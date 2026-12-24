@@ -1,0 +1,580 @@
+/* ============ A · 현재 운영 화면 (Figma 59:26730) ============ */
+/* 시안 탭 · 화면 겹치기 · 설명은 views.css. 여기는 현재 운영 화면만. */
+
+/* 상태바 아이콘 자리: 현재 운영은 Figma 59:26806 그대로(시간 왼쪽 21 · 아이콘 오른쪽 14) */
+.phone[data-view="live"] .status-time{left:21px;}
+.phone[data-view="live"] .status-icons{right:14px;}
+
+.view--live{
+  --lv-text:#1a1a1e;
+  --lv-text-tertiary:#575f6c;
+  --lv-text-muted:#768091;
+  --lv-danger:#f37676;
+  --lv-line:#e6e8ea;
+  --lv-tabbar-h:61px;          /* 구분선 1 + 탭 60 */
+  --lv-homebar-h:32px;         /* iPhone-status-bar(lower) · 모바일은 기기 안전 영역 */
+  background:#fff;
+  color:var(--lv-text);
+}
+.live-scroll{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  top:var(--safe-top);
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+  padding-top:var(--status-h);
+  padding-bottom:calc(var(--lv-tabbar-h) + var(--lv-homebar-h));
+}
+.live-scroll::-webkit-scrollbar{display:none;}
+/* 상태바 자리(PC 목업 44)를 흰색으로 덮어 스크롤된 내용이 시간 글자와 겹치지 않게 한다. */
+.lv-statuscover{
+  position:absolute;
+  left:0; right:0; top:0;
+  z-index:15;
+  height:var(--status-h);
+  background:#fff;
+}
+
+/* 가로로 넘기는 줄: 스크롤 막대 숨김 */
+.lv-hscroll{
+  display:flex;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:none;
+  overscroll-behavior-x:contain;
+}
+.lv-hscroll::-webkit-scrollbar{display:none;}
+
+/* ---- 검색 줄 (59:26807): 60 · 위아래 6 · 왼쪽 16 · 오른쪽 10 · 사이 8 · 아래로 갈수록 투명 + 흐림 2 ---- */
+.lv-header{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 10px 6px 16px;
+  background:linear-gradient(to top, rgba(255,255,255,0), #fff);
+  -webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px);
+}
+/* SearchAll 48 · 테두리 1.5 · 알약 · 안쪽 왼쪽 20 오른쪽 12 */
+.lv-search{
+  flex:1;
+  min-width:0;
+  height:48px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:0 12px 0 20px;
+  border:1.5px solid var(--lv-line);
+  border-radius:999px;
+  background:#fff;
+}
+.lv-loc{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  font-size:14px;
+  font-weight:600;
+  line-height:20px;
+  white-space:nowrap;
+}
+.lv-loc img:last-child{margin-left:2px;}       /* 지역 글자와 화살표 사이 4 (2 + 2) */
+.lv-search-ph{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  font-size:15px;
+  line-height:22px;
+  color:#afb5be;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.lv-search-btn{
+  flex:none;
+  width:40px; height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.lv-icon-btn{
+  flex:none;
+  width:36px; height:36px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* ---- 오늘의 AI 추천 (59:26733): 검색 줄 아래 20 · 358×266 (좁은 화면에서 설명이 두 줄이 되면 늘어난다) ---- */
+.lv-ai{
+  position:relative;
+  margin:20px var(--side) 0;
+}
+/* 카드 위 번짐(효과 59:26734 · 59:26801, 위아래 뒤집힘). 390에서 Figma 크기 그대로, 좁은 화면에서는 카드 폭을 따라 줄어든다. */
+.lv-ai-glow-top{
+  position:absolute;
+  left:0; top:-36px;
+  width:calc(100% - 2px); height:36px;   /* 356 */
+  transform:scaleY(-1);
+  pointer-events:none;
+}
+.lv-ai-glow-top img{
+  position:absolute;
+  left:-48.9px; top:-48.9px;
+  width:calc(100% + 97.8px); height:133.8px;   /* 453.8 × 133.8 */
+  max-width:none;
+}
+.lv-ai-glow-top img + img{left:-47.9px;}
+/* 카드 뒤 번짐(BG 59:26740): 카드보다 사방 40 크다 (390에서 438×346) */
+.lv-ai-glow{
+  position:absolute;
+  left:-40px; top:-40px;
+  width:calc(100% + 80px); height:calc(100% + 80px);
+  max-width:none;
+  pointer-events:none;
+}
+/* Box: 흰 바탕 · 모서리 12 · 테두리 1.5 #eed7ff(Figma처럼 안쪽 선) · 분홍·하늘 그림자 · 안쪽 20/16 */
+.lv-ai-box{
+  position:relative;
+  min-height:266px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:20px 16px;
+  overflow:hidden;
+  border-radius:12px;
+  background:#fff;
+  box-shadow:inset 0 0 0 1.5px #eed7ff, 0 0 10px rgba(255,116,172,.1), 0 0 10px rgba(106,178,255,.3);
+}
+.lv-ai-head{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  font-size:14px;
+  font-weight:600;
+  line-height:20px;
+  color:#5580f8;
+}
+.lv-ai-desc{
+  word-break:keep-all;
+  font-size:15px;
+  line-height:22px;
+  color:var(--lv-text);
+}
+/* 카드 줄: 상자 끝까지 넘겨 본다(Figma 첫 화면 그대로 두 번째 카드가 상자 끝에서 잘림) */
+.lv-ai-row{
+  gap:12px;
+  margin:0 -16px;
+  padding:0 16px;
+}
+/* CardJobPopularity 272 · 테두리 1 · 모서리 10 · 위 16 아래 12 좌우 16 */
+.lv-pcard{
+  flex:none;
+  width:272px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:16px 16px 12px;
+  border-radius:10px;
+  background:#fff;
+  box-shadow:inset 0 0 0 1px var(--lv-line);
+}
+.lv-pcard-main{display:flex; flex-direction:column; min-width:0;}
+.lv-pcard-title{
+  height:50px;
+  overflow:hidden;
+  font-size:17px;
+  font-weight:600;
+  line-height:25px;
+  color:var(--lv-text);
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+.lv-pcard-main .lv-meta{margin-top:2px;}
+.lv-pcard-main .lv-tags{margin-top:12px;}
+.lv-pcard-foot{
+  height:32px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.lv-pay{
+  flex:1;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  font-size:14px;
+  font-weight:500;
+  line-height:20px;
+  white-space:nowrap;
+}
+
+/* 회사 · 마감 (14 Regular #575f6c · 11 SemiBold 빨강, 사이 8) */
+.lv-meta{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  white-space:nowrap;
+}
+.lv-company{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:14px;
+  line-height:20px;
+  color:var(--lv-text-tertiary);
+}
+.lv-due{
+  flex:none;
+  font-size:11px;
+  font-weight:600;
+  line-height:15px;
+  color:var(--lv-danger);
+}
+
+/* 태그 20 · 좌우 6 · 모서리 4 · 11 SemiBold · 사이 4 */
+.lv-tags{
+  display:flex;
+  gap:4px;
+  min-width:0;
+  overflow:hidden;
+}
+.lv-tag{
+  flex:none;
+  height:20px;
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  padding:0 6px;
+  border-radius:4px;
+  font-size:11px;
+  font-weight:600;
+  line-height:18px;
+  white-space:nowrap;
+}
+.lv-tag--gray{background:#f6f7f8; color:var(--lv-text-muted);}
+.lv-tag--brand{background:#f0f2fa; color:#1b55f6;}
+.lv-tag--violet{background:#f5f3ff; color:#8b5cf6;}
+.lv-tag--ad{border:1px solid var(--lv-line); color:#c2c6cd;}
+.lv-tag--ad-dark{border:1px solid #768091; color:#949ba8;}
+.lv-tag--on-photo{border:1px solid rgba(255,255,255,.4); color:#fff;}
+
+/* 스크랩(별) 22 — 눌러도 아무 일 없음 */
+.lv-scrap{flex:none;}
+
+/* ---- 맞춤JOB 사진 배너 (59:26911): 위아래 40 · 카드 288×140 · 사이 12 · 가운데 카드 기준 ---- */
+.lv-banners{
+  position:relative;
+  height:220px;
+  padding:40px 0;
+  overflow:hidden;
+}
+.lv-banner-track{
+  position:absolute;
+  top:40px;
+  left:calc(50% - 444px);      /* 카드 3장(888)을 가운데 정렬 → 가운데 카드가 화면 가운데 */
+  display:flex;
+  gap:12px;
+}
+.lv-banner{
+  position:relative;
+  flex:none;
+  width:288px;
+  height:140px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:12px 16px 16px;
+  overflow:hidden;
+  border-radius:10px;
+  background:var(--fill-surface-raised) center / cover no-repeat;   /* 예시 사진(live.js BANNERS photo). 못 불러오면 회색 칸 */
+  color:#fff;
+}
+/* Figma 사진 위 어두운 막 그대로 */
+.lv-banner::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.lv-banner--a::before{background:linear-gradient(to top, rgba(0,0,0,0) 22.5%, rgba(0,0,0,.6) 100%), rgba(0,0,0,.4);}
+.lv-banner--b::before{background:linear-gradient(180deg, rgba(0,0,0,0) 63.4%, rgba(0,0,0,.2) 100%), rgba(0,0,0,.5);}
+.lv-banner > *{position:relative;}
+.lv-banner-top{
+  height:24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.lv-banner-company{
+  font-size:14px;
+  line-height:20px;
+  white-space:nowrap;
+}
+.lv-banner-body{
+  width:256px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.lv-banner-title{
+  height:49px;
+  overflow:hidden;
+  font-size:17px;
+  font-weight:600;
+  line-height:25px;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+/* 쪽수 3 / 33 › : 화면 오른쪽 16 · 배너 아래 8 */
+.lv-counter{
+  position:absolute;
+  right:16px;
+  bottom:48px;
+  height:20px;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  padding:0 2px 0 6px;
+  border-radius:4px;
+  background:rgba(26,26,30,.6);
+  font-size:12px;
+  line-height:18px;
+  color:#f6f7f8;
+  white-space:nowrap;
+}
+.lv-counter b{font-weight:600;}
+.lv-counter i{font-style:normal; font-size:11px; line-height:15px;}
+
+/* ---- 대기업 채용 공고 배너 (59:27001): 아래 40 · 358×48 · 모서리 8 ---- */
+.lv-alert-wrap{padding:0 var(--side) 40px;}
+.lv-alert{
+  height:48px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:0 12px 0 16px;
+  border:1px solid #e1e7fa;
+  border-radius:8px;
+  background:#f0f2fa;
+}
+.lv-alert img{flex:none;}
+.lv-alert-text{
+  flex:1;
+  min-width:0;
+  padding-left:2px;
+  overflow:hidden;
+  font-size:14px;
+  line-height:20px;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.lv-alert-arrow{margin-left:2px;}
+
+/* ---- 섹션 제목 (TitleM): 18 Bold · 오른쪽 AD 태그 ---- */
+.lv-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.lv-title h2{
+  flex:1;
+  min-width:0;
+  font-size:18px;
+  font-weight:700;
+  line-height:24px;
+  color:var(--lv-text);
+}
+
+/* ---- 추천 테마 (59:27003 · 59:27052): 좌우 16 · 아래 40 · 제목과 카드 사이 12 ---- */
+.lv-theme{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:0 var(--side) 40px;
+}
+.lv-theme .lv-title{margin-right:-2px;}       /* Figma 제목 줄 360(카드 영역보다 2 넓음) */
+.lv-theme-row{
+  gap:12px;
+  margin:0 calc(var(--side) * -1);
+  padding:0 var(--side);
+}
+
+/* CardJobBasic: 테두리 1 · 모서리 10 · 안쪽 16 · 사이 12 */
+.lv-bcard{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:16px;
+  border-radius:10px;
+  background:#fff;
+  box-shadow:inset 0 0 0 1px var(--lv-line);
+  min-width:0;
+}
+.lv-bcard--theme{flex:none; width:272px;}
+.lv-bcard-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  min-width:0;
+}
+.lv-bcard-text{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.lv-bcard-title{
+  overflow:hidden;
+  font-weight:600;
+  color:var(--lv-text);
+}
+/* 추천 테마 카드 제목: 16 · 두 줄 */
+.lv-bcard--theme .lv-bcard-title{
+  height:48px;
+  font-size:16px;
+  line-height:24px;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+/* 큐레이션 카드 제목: 17 · 한 줄 */
+.lv-bcard--list .lv-bcard-title{
+  font-size:17px;
+  line-height:25px;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+/* ---- 큐레이션 JOB (59:27057): 제목 · 칩 줄 52 · 카드 3장 · 더보기 · 아래 40 ---- */
+.lv-curation{
+  display:flex;
+  flex-direction:column;
+  padding-bottom:40px;
+}
+.lv-curation > .lv-title{padding:0 var(--side);}
+.lv-chips-wrap{
+  position:relative;
+  height:52px;
+  margin:12px var(--side) 0;
+}
+.lv-chips{
+  display:flex;
+  gap:6px;
+  overflow:hidden;
+}
+.lv-chip{
+  flex:none;
+  height:40px;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:0 8px;
+  border-radius:8px;
+  background:#f6f7f8;
+  font-size:14px;
+  font-weight:500;
+  line-height:22px;
+  color:var(--lv-text-muted);
+  white-space:nowrap;
+}
+.lv-chip.is-on{
+  padding-right:12px;
+  border:1px solid #96b1fd;
+  background:#f0f2fa;
+  line-height:20px;
+  color:#1b55f6;
+}
+/* 오른쪽 끝: 흰색으로 흐려지는 막(80) + 펼치기 버튼 40 */
+.lv-chips-fade{
+  position:absolute;
+  right:0; top:0;
+  width:80px; height:52px;
+  background:linear-gradient(to left, #fff 31.25%, rgba(255,255,255,0));
+  pointer-events:none;
+}
+.lv-chips-more{
+  position:absolute;
+  right:0; top:0;
+  width:40px; height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--lv-line);
+  border-radius:20px;
+  background:#fff;
+}
+.lv-curation-list{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:0 var(--side);
+}
+/* 더보기 40 · 모서리 10 · 14 Medium #3e434b */
+.lv-more{
+  height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  border-radius:10px;
+  background:#f6f7f8;
+  font-size:14px;
+  font-weight:500;
+  line-height:20px;
+  color:#3e434b;
+}
+
+/* ---- D-Tabbar_잡코리아 (59:30657): 바닥에 붙음 · 위 구분선 1 · 탭 60 · 아이콘 24 · 11 SemiBold ---- */
+.lv-tabbar{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  z-index:10;
+  background:#fff;
+  border-top:1px solid var(--lv-line);
+}
+.lv-tabbar-row{
+  height:60px;
+  display:flex;
+}
+.lv-tab{
+  flex:1 1 0;
+  min-width:40px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  font-size:11px;
+  font-weight:600;
+  line-height:15px;
+  color:var(--lv-text);
+  white-space:nowrap;
+}
+/* iPhone-status-bar(lower) 32 · 가운데 막대 (PC 목업만) */
+.lv-homebar{
+  position:relative;
+  height:var(--lv-homebar-h);
+}
+.lv-homebar span{
+  position:absolute;
+  left:32.27%; right:32%;
+  top:65.63%; bottom:18.75%;
+  border-radius:10px;
+  background:var(--lv-text);
+}
+
+/* ============ Mobile ============ */
+@media (max-width:520px){
+  /* 모바일에서는 기기 홈 막대가 있으니 그리지 않고 안전 영역만 둔다. */
+  .view--live{--lv-homebar-h:env(safe-area-inset-bottom, 0px);}
+  .lv-homebar span{display:none;}
+}

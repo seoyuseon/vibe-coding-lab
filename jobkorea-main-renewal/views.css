@@ -1,0 +1,265 @@
+/* ============ 시안 탭 · 설명 (views.js) ============ */
+/* 탭 목록과 설명 문구는 views.js의 VIEWS 한 곳에서 관리한다.
+   PC: 폰 위 가운데 탭 + 폰 오른쪽 설명 카드(900 미만이면 폰 아래)
+   모바일: 탭 바 위 왼쪽에 작게 떠 있는 토글 + 'i'(설명 바텀시트) */
+
+/* 모든 시안 화면을 폰 안에 겹쳐 두고 보이는 쪽만 바꾼다. 숨긴 쪽은 투명 + 누를 수 없음(inert) — 스크롤 위치가 그대로 남는다. */
+.view{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  isolation:isolate;
+}
+.view.is-hidden{
+  z-index:0;
+  opacity:0;
+  pointer-events:none;
+}
+
+:root{
+  --vd-w:340px;     /* PC 설명 카드 폭 */
+  --vd-gap:40px;    /* 폰과 설명 카드 사이 */
+}
+
+/* ---- PC: 폰 위 가운데 탭 ---- */
+.page-bg{flex-direction:column; gap:20px; padding:24px 16px;}
+.view-bar{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.view-switch{
+  display:flex;
+  gap:4px;
+  padding:4px;
+  border-radius:999px;
+  background:rgba(255,255,255,.7);
+  box-shadow:0 2px 10px rgba(20,22,30,.10);
+}
+.view-switch button{
+  padding:7px 16px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:600;
+  line-height:18px;
+  color:var(--typo-subtle);
+  white-space:nowrap;
+  transition:background .15s ease, color .15s ease;
+}
+.view-switch button[aria-selected="true"]{background:var(--typo-default); color:#fff;}
+.view-info{display:none;}          /* PC는 설명 카드가 늘 보여 'i'가 없다 */
+.vd-backdrop{display:none;}
+
+/* ---- 설명 카드: PC 폰 오른쪽(늘 보임) · 900 미만은 폰 아래 · 모바일은 바텀시트 ---- */
+.view-desc{
+  width:var(--phone-w);
+  max-width:100%;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border-radius:20px;
+  background:var(--fill-default);
+  box-shadow:0 12px 40px rgba(20,22,30,.10);
+  outline:none;
+}
+/* 521~899: 폰 아래 — 폰 테두리(10)만큼 더 띄운다 */
+@media (min-width:521px) and (max-width:899px){
+  .view-desc{margin-top:12px;}
+}
+@media (min-width:900px){
+  .page-bg{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) var(--phone-w) minmax(var(--vd-w), 1fr);
+    align-content:center;
+    column-gap:var(--vd-gap);
+    row-gap:20px;
+  }
+  .view-bar{grid-column:2; grid-row:1; justify-self:center;}
+  .phone{grid-column:2; grid-row:2;}
+  .view-desc{
+    grid-column:3;
+    grid-row:2;
+    align-self:start;
+    justify-self:start;
+    width:var(--vd-w);
+    max-height:var(--phone-h);
+  }
+}
+
+.vd-handle{display:none;}
+.vd-head{
+  flex:none;
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  padding:20px 20px 0;
+}
+.vd-head-text{flex:1; min-width:0;}
+.vd-eyebrow{
+  font-size:12px;
+  font-weight:600;
+  line-height:17px;
+  color:var(--typo-subtle);
+}
+.vd-title{
+  margin-top:2px;
+  font-size:18px;
+  font-weight:700;
+  line-height:26px;
+  color:var(--typo-default);
+}
+.vd-close{display:none;}
+.vd-body{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:6px 20px 20px;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  text-wrap:pretty;          /* 줄 끝에 한 단어만 넘어가지 않게 */
+}
+.vd-lead{
+  font-size:15px;
+  font-weight:500;
+  line-height:23px;
+  color:var(--typo-secondary);
+}
+.vd-points{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  margin:16px 0 0;
+  padding-top:16px;
+  border-top:1px solid var(--border-subtle);
+}
+.vd-point dt{
+  font-size:12px;
+  font-weight:600;
+  line-height:17px;
+  color:var(--typo-brand);
+}
+.vd-point dd{
+  margin:2px 0 0;
+  font-size:14px;
+  line-height:21px;
+  color:var(--typo-default);
+}
+.vd-note{
+  margin-top:16px;
+  padding-top:12px;
+  border-top:1px solid var(--border-subtle);
+  font-size:12px;
+  line-height:18px;
+  color:var(--typo-subtle);
+}
+
+/* ============ Mobile ============ */
+@media (max-width:520px){
+  .page-bg{padding:0;}
+
+  /* 맨 끝까지 내렸을 때 떠 있는 탭 토글(36 + 위아래 여유)이 마지막 내용을 가리지 않게 화면마다 아래 여백을 48 늘린다. 새 화면도 여기에 한 줄 더한다. */
+  .home-scroll{padding-bottom:calc(var(--gnb-bottom) + var(--gnb-h) + 20px + 48px);}
+  .live-scroll{padding-bottom:calc(var(--lv-tabbar-h) + var(--lv-homebar-h) + 48px);}
+
+  /* 토글 + 'i': 탭 바 위 왼쪽. 떠 있는 탭 바(float) 위 / 바닥 탭 바(fixed) 위. 공고뷰가 열려 있으면 숨긴다. */
+  .view-bar{
+    position:fixed;
+    left:12px;
+    bottom:calc(var(--gnb-bottom) + var(--gnb-h) + 12px);
+    z-index:40;
+  }
+  body[data-view-bar="fixed"] .view-bar{bottom:calc(61px + env(safe-area-inset-bottom, 0px) + 12px);}
+  .page-bg:has(.detail.is-open) .view-bar{display:none;}
+
+  .view-switch{
+    gap:2px;
+    padding:3px;
+    border:1px solid rgba(255,255,255,.6);
+    background:rgba(19,22,24,.78);
+    box-shadow:0 6px 20px rgba(0,0,0,.22);
+    -webkit-backdrop-filter:blur(12px);
+    backdrop-filter:blur(12px);
+  }
+  .view-switch button{
+    padding:5px 10px;
+    font-size:12px;
+    color:rgba(255,255,255,.8);
+  }
+  .view-switch button[aria-selected="true"]{background:#fff; color:var(--typo-default);}
+  /* 시안이 3개 이상이면 고른 탭만 '알파벳 · 이름', 나머지는 알파벳만 보인다(320에서도 한 줄). 지금 2개일 때는 해당 없음. */
+  .view-switch.is-many button:not([aria-selected="true"]){min-width:28px; padding:5px 8px;}
+  .view-switch.is-many button:not([aria-selected="true"]) .vs-name{display:none;}
+
+  .view-info{
+    flex:none;
+    width:36px; height:36px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid rgba(255,255,255,.6);
+    border-radius:50%;
+    background:rgba(19,22,24,.78);
+    color:#fff;
+    box-shadow:0 6px 20px rgba(0,0,0,.22);
+    -webkit-backdrop-filter:blur(12px);
+    backdrop-filter:blur(12px);
+  }
+
+  /* 설명: 바텀시트(사내 디자인 시스템 기준 모바일은 Alert · 바텀시트만 — 가운데 팝업은 쓰지 않는다) */
+  .vd-backdrop{
+    position:fixed;
+    inset:0;
+    z-index:60;
+    display:block;
+    background:rgba(0,0,0,.4);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease;
+  }
+  body.vd-open .vd-backdrop{opacity:1; pointer-events:auto;}
+  .view-desc{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    z-index:61;
+    width:auto;
+    max-height:85vh;
+    max-height:85dvh;
+    padding-bottom:env(safe-area-inset-bottom, 0px);
+    border-radius:20px 20px 0 0;
+    box-shadow:0 -8px 30px rgba(0,0,0,.12);
+    transform:translateY(100%);
+    visibility:hidden;
+    transition:transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s linear .28s;
+  }
+  body.vd-open .view-desc{
+    transform:none;
+    visibility:visible;
+    transition:transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s;
+  }
+  .vd-handle{
+    display:block;
+    flex:none;
+    width:36px; height:4px;
+    margin:8px auto 0;
+    border-radius:2px;
+    background:var(--fill-surface-raised);
+  }
+  .vd-head{padding:10px 10px 0 20px;}
+  .vd-head-text{padding-top:4px;}
+  .vd-close{
+    flex:none;
+    width:40px; height:40px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--typo-subtle);
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .view-switch button,
+  .vd-backdrop,
+  .view-desc,
+  body.vd-open .view-desc{transition:none;}
+}

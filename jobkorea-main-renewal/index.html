@@ -12,12 +12,28 @@
 <meta name="format-detection" content="telephone=no">
 <title>잡코리아 - 메인 개편 1차 초안</title>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261218-1">
+<link rel="stylesheet" href="style.css?v=20261222-2">
+<link rel="stylesheet" href="live.css?v=20261222-2">
+<link rel="stylesheet" href="views.css?v=20261222-2">
 </head>
 <body>
 
 <div class="page-bg">
-<div class="phone" id="phone">
+
+<!-- 시안 탭 (views.js가 채운다 — 탭 목록·설명 문구는 views.js의 VIEWS 한 곳에서 관리)
+     PC: 폰 위 가운데 / 모바일: 탭 바 위 왼쪽에 작게 떠 있는 토글 + 'i'(설명 바텀시트)
+     주소 뒤 #a · #b 로 그 탭을 바로 연다(예전 #live 도 A로 열린다). -->
+<div class="view-bar">
+  <div class="view-switch" id="view-switch" role="tablist" aria-label="시안 비교"></div>
+  <button class="view-info" id="view-info" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="view-desc" aria-label="시안 설명 보기">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.75" stroke="currentColor" stroke-width="1.5"/><path d="M10 9.25v4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.5" r="1" fill="currentColor"/></svg>
+  </button>
+</div>
+
+<div class="phone" id="phone" data-view="renewal">
+
+  <!-- ============ B · 개편안 (key renewal) ============ -->
+  <div class="view" data-view-name="renewal">
 
   <!-- 홈 · Figma 유선 Draft '피드 + 홈'(39:19007) -->
   <main class="home-scroll" id="home-scroll" aria-label="홈">
@@ -48,7 +64,7 @@
       </button>
     </nav>
 
-    <!-- 공고 피드: 목록 카드 5 → 이미지 카드 2×2 → 목록 카드 5 (app.js가 채운다) -->
+    <!-- 공고 피드: 목록 카드 5 → 이미지 카드 2×2 → 목록 카드 10 → 관심 기업 소식 → 목록 카드 5 (app.js가 채운다) -->
     <div class="feed" id="feed"></div>
   </main>
 
@@ -99,6 +115,38 @@
     <div class="dt-scroll" id="dt-scroll"></div>
   </section>
 
+  </div>
+
+  <!-- ============ A · 현재 운영 (key live) · Figma 유선 Draft '로그인 후'(59:26730), 위에서 큐레이션 JOB '더보기'까지 ============ -->
+  <div class="view view--live is-hidden" data-view-name="live" aria-hidden="true" inert>
+    <main class="live-scroll" id="live-scroll" aria-label="현재 운영 홈">
+      <!-- 검색 줄: 지역 · JOB 검색 · 알림 · 메뉴 (눌러도 반응 없음) -->
+      <header class="lv-header">
+        <div class="lv-search">
+          <span class="lv-loc"><img src="assets/live/system-pincontain-14.svg" width="14" height="14" alt="">지역 전체<img src="assets/live/system-arrowdown02-18.svg" width="18" height="18" alt=""></span>
+          <span class="lv-search-ph">JOB 검색</span>
+          <span class="lv-search-btn"><img src="assets/live/system-search-22.svg" width="22" height="22" alt=""></span>
+        </div>
+        <button class="lv-icon-btn" type="button" aria-label="알림"><img src="assets/live/icon-alarm-22.svg" width="22" height="22" alt=""></button>
+        <button class="lv-icon-btn" type="button" aria-label="메뉴"><img src="assets/live/icon-menu-22.svg" width="22" height="22" alt=""></button>
+      </header>
+      <!-- 오늘의 AI 추천 · 사진 배너 · 대기업 배너 · 추천 테마 2개 · 큐레이션 JOB (live.js가 채운다) -->
+      <div id="live-content"></div>
+    </main>
+    <!-- 상태바 자리 흰 바탕(PC 목업만) -->
+    <div class="lv-statuscover" aria-hidden="true"></div>
+    <!-- D-Tabbar_잡코리아: 바닥에 붙은 탭 바 · 홈 선택 -->
+    <nav class="lv-tabbar" aria-label="하단 메뉴">
+      <div class="lv-tabbar-row">
+        <button class="lv-tab is-on" type="button" aria-current="page"><img src="assets/live/tab-home02_on.svg" width="24" height="24" alt=""><span>홈</span></button>
+        <button class="lv-tab" type="button"><img src="assets/live/tab-target.svg" width="24" height="24" alt=""><span>JOB 찾기</span></button>
+        <button class="lv-tab" type="button"><img src="assets/live/tab-contents_off.svg" width="24" height="24" alt=""><span>콘텐츠</span></button>
+        <button class="lv-tab" type="button"><img src="assets/live/tab-person.svg" width="24" height="24" alt=""><span>MY</span></button>
+      </div>
+      <div class="lv-homebar" aria-hidden="true"><span></span></div>
+    </nav>
+  </div>
+
   <!-- iPhone-status-bar(upper) · 모바일에서는 숨김 -->
   <div class="statusbar" aria-hidden="true">
     <div class="status-time"><img src="assets/status/time.svg" width="33" height="15" alt=""></div>
@@ -111,8 +159,27 @@
   </div>
 
 </div>
+
+<!-- 시안 설명 (views.js가 채운다) · PC: 폰 오른쪽에 늘 보이는 카드(폭이 좁으면 폰 아래) / 모바일: 'i'를 누르면 바텀시트 -->
+<aside class="view-desc" id="view-desc" aria-labelledby="view-desc-eyebrow view-desc-title" tabindex="-1">
+  <span class="vd-handle" aria-hidden="true"></span>
+  <header class="vd-head">
+    <div class="vd-head-text">
+      <p class="vd-eyebrow" id="view-desc-eyebrow">시안 설명</p>
+      <h2 class="vd-title" id="view-desc-title"></h2>
+    </div>
+    <button class="vd-close" id="view-desc-close" type="button" aria-label="닫기">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="vd-body" id="view-desc-body"></div>
+</aside>
+<div class="vd-backdrop" id="view-desc-backdrop" aria-hidden="true"></div>
+
 </div>
 
-<script src="app.js?v=20261218-1"></script>
+<script src="app.js?v=20261222-2"></script>
+<script src="live.js?v=20261222-2"></script>
+<script src="views.js?v=20261224-1"></script>
 </body>
 </html>

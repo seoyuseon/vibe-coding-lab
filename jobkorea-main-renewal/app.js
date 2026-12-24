@@ -5,25 +5,24 @@
   // 공개 레포라 회사 이름은 모두 지어낸 이름이다. 직무·지역·경력·마감·매칭률 배치는 Figma 그대로.
   //   t: 제목, c: 회사, ad: 광고(회사 뒤에 '· 광고'), due: 마감(D-day·상시모집, 없으면 공고뷰에서 뺀다)
   //   match: 매칭률(파란 배지), loc: 지역, exp: 경력, g: 비슷한 공고를 고를 직무 묶음
-  //   thumb: 썸네일 — 원본 이미지는 로컬 전용(git 제외). 파일이 없으면 회색 칸.
-  //          box는 Figma 174×112 칸 안에서 이미지가 놓인 자리 [왼쪽, 위, 너비, 높이] (Figma 크롭 그대로)
-  var TH = 'assets/local-thumbs/';
+  //   thumb: 썸네일 — 무료 예시 사진(Unsplash). 출처는 assets/photos/CREDITS.md. 칸에 꽉 채워 가운데 기준으로 자른다.
+  var TH = 'assets/photos/';
   var POSTS = {
     // 목록 카드 (39:19007)
     p1: { t: 'UI/UX 디자이너 (3년 이상)', c: '하루랩', due: 'D-12', loc: '경기 분당구', exp: '경력 3-5년 이상', g: 'design' },
     p2: { t: 'Product Designer', c: '온결소프트', due: '상시모집', match: '매칭률 80%', loc: '서울 서초구', exp: '경력 5년 이상', g: 'design' },
     p3: { t: 'AI Product Designer', c: '그린마켓', ad: true, due: 'D-7', loc: '경기 성남시', exp: '경력 3-5년 이상', g: 'design' },
     p4: { t: 'AI Product Builder', c: '누리네트웍스', due: 'D-30', match: '매칭률 70%', loc: '경기 분당구', exp: '경력 8년 이상', g: 'builder' },
-    p5: { t: 'UX Researcher', c: '바다페이먼츠', due: 'D-29', loc: '서울 강남구', exp: '경력 5년 이상', g: 'research' },
+    p5: { t: 'UX Researcher', c: '물결송금', due: 'D-29', loc: '서울 강남구', exp: '경력 5년 이상', g: 'research' },
     // 이미지 카드 (39:19007)
-    g1: { t: 'UX Researcher', c: '바다페이먼츠', due: 'D-29', loc: '서울 강남구', exp: '경력 5년 이상', g: 'research',
-          thumb: { src: TH + 'image24027.png', box: [-4, -10, 180.47, 132] } },
+    g1: { t: 'UX Researcher', c: '물결송금', due: 'D-29', loc: '서울 강남구', exp: '경력 5년 이상', g: 'research',
+          thumb: TH + 'desk-notes.jpg' },
     g2: { t: 'AI Product Designer', c: '그린마켓', ad: true, due: 'D-7', loc: '경기 성남시', exp: '경력 3-5년 이상', g: 'design',
-          thumb: { src: TH + 'image24028.png', box: [-29, -5, 203, 136] } },
+          thumb: TH + 'wireframe-pencil.jpg' },
     g3: { t: 'AI Product Builder', c: '누리네트웍스', loc: '경기 성남시', exp: '경력 3-5년 이상', g: 'builder',
-          thumb: { src: TH + 'image24025.png', box: [-19, -27, 228, 167] } },
+          thumb: TH + 'office-desks.jpg' },
     g4: { t: 'UI/UX 디자이너', c: '테이블온', loc: '서울 강남구', exp: '경력 5년 이상', g: 'design',
-          thumb: { src: TH + 'image24026.png', box: [-15, -55, 229, 168] } },
+          thumb: TH + 'sketch-hands.jpg' },
     // 이미지 카드 뒤 목록 카드 10개 + 관심 기업 섹션 뒤 5개 (Figma에는 위 5개를 복사해 두었지만, 피드가 이어지는 모습을 보려고 모두 다른 공고로 지었다)
     p6:  { t: 'BX 디자이너', c: '달빛스튜디오', due: 'D-14', loc: '서울 마포구', exp: '경력 3년 이상', g: 'design' },
     p7:  { t: '프로덕트 디자이너 (커머스)', c: '소란마켓', due: '상시모집', match: '매칭률 75%', loc: '서울 성동구', exp: '경력 3-5년 이상', g: 'design' },
@@ -41,8 +40,8 @@
     p19: { t: '사용자 경험 리서처', c: '한결리서치', due: 'D-24', loc: '서울 마포구', exp: '경력 3-5년 이상', g: 'research' },
     p20: { t: 'Product Designer (Growth)', c: '온결소프트', due: 'D-11', match: '매칭률 77%', loc: '서울 서초구', exp: '경력 3-5년 이상', g: 'design' },
     // 관심 기업 소식 카드의 공고 타일 (Figma 92:39440). 제목·마감은 Figma 그대로, 지역·경력은 공고뷰용으로 지었다.
-    f1: { t: 'UX Researcher', c: '바다페이먼츠', due: 'D-29', loc: '서울 강남구', exp: '경력 5년 이상', g: 'research' },
-    f2: { t: 'Product Designer (Platform)', c: '바다페이먼츠', due: 'D-21', loc: '서울 강남구', exp: '경력 3-5년 이상', g: 'design' },
+    f1: { t: 'UX Researcher', c: '물결송금', due: 'D-29', loc: '서울 강남구', exp: '경력 5년 이상', g: 'research' },
+    f2: { t: 'Product Designer (Platform)', c: '물결송금', due: 'D-21', loc: '서울 강남구', exp: '경력 3-5년 이상', g: 'design' },
 
     // 비슷한 공고 후보 (Figma 50:21431의 카드 4장을 회사 이름만 바꿔 디자인 묶음 앞쪽 sd1~sd4에 두고, 나머지는 같은 느낌으로 지었다)
     sd1: { t: 'Product Designer', c: '테이블온', due: 'D-21', loc: '경기 성남시', exp: '경력 3년 이상', g: 'design' },
@@ -72,7 +71,7 @@
   // 관심 기업이 없는 사람에게 보일 화면은 아직 정하지 않았다 — 지금은 항상 보인다.
   var FAV = {
     title: '관심 기업에서 디자인 공고가 올라왔어요',
-    company: '바다페이먼츠',
+    company: '물결송금',
     sub: '관심 기업 소식 · 오늘',
     items: ['f1', 'f2']
   };
@@ -103,16 +102,11 @@
   }
   var STAR = '<img src="assets/icon/general-scrap-fill.svg" width="24" height="24" alt="">';
 
-  // 썸네일: 이미지가 없거나 못 불러오면 img를 지워 회색 칸만 남긴다(깨진 이미지 아이콘이 보이지 않게).
-  // box를 % 로 바꿔 두어 카드 폭이 달라도 Figma 크롭 비율을 따른다.
-  function thumb(p, cls, useBox){
+  // 썸네일: 사진이 없거나 못 불러오면 img를 지워 회색 칸만 남긴다(깨진 이미지 아이콘이 보이지 않게).
+  function thumb(p, cls){
     var img = '';
     if (p.thumb){
-      var b = p.thumb.box;
-      var style = useBox
-        ? 'left:' + (b[0] / 174 * 100) + '%;top:' + (b[1] / 112 * 100) + '%;width:' + (b[2] / 174 * 100) + '%;height:' + (b[3] / 112 * 100) + '%'
-        : 'inset:0';
-      img = '<div class="thumb-box" style="' + style + '"><img src="' + esc(p.thumb.src) + '" alt="" onerror="this.parentNode.remove()"></div>';
+      img = '<div class="thumb-box" style="inset:0"><img src="' + esc(p.thumb) + '" alt="" onerror="this.parentNode.remove()"></div>';
     }
     return '<div class="thumb ' + cls + '">' + img + '</div>';
   }
@@ -141,7 +135,7 @@
     var meta = [p.c, p.loc, p.exp].concat(p.ad ? ['광고'] : []).map(esc).join(' · ');
     return '' +
       '<article class="gcard"' + cardAttrs(pid) + '>' +
-        thumb(p, 'gcard-thumb', true) +
+        thumb(p, 'gcard-thumb') +
         '<div class="gcard-body">' +
           '<h3 class="gcard-title">' + esc(p.t) + '</h3>' +
           '<p class="gcard-meta">' + meta + '</p>' +
@@ -230,7 +224,7 @@
     if (p.due) rows.push(['마감', p.due]);
     if (p.match) rows.push(['매칭률', p.match.replace('매칭률 ', '')]);
     dtScroll.innerHTML = '' +
-      thumb(p, 'dt-thumb', false) +
+      thumb(p, 'dt-thumb') +
       '<div class="dt-body">' +
         '<p class="dt-company"><span>' + companyText(p) + '</span>' + (p.due ? '<span class="jcard-due">' + esc(p.due) + '</span>' : '') + '</p>' +
         '<h2 class="dt-title">' + esc(p.t) + '</h2>' +
